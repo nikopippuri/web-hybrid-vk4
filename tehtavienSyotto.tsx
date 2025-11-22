@@ -3,19 +3,25 @@ import { styles } from "./styles";
 import { useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-export default function TehtavienSyotto() {
-    const [task, setTask] = useState("");
+interface Todo {
+    id: string;
+    text: string;
+    completed: boolean;
+}
 
-    const saveTask = async () => {
+export default function TehtavienSyotto() {
+    const [task, setTask] = useState<string>("");
+
+    const saveTask = async (): Promise<void> => {
         if (task.trim() === "") return;
         
         try {
             const existingTasks = await AsyncStorage.getItem("todos");
-            const tasks = existingTasks ? JSON.parse(existingTasks) : [];
+            const tasks: Todo[] = existingTasks ? JSON.parse(existingTasks) : [];
             tasks.push({ id: Date.now().toString(), text: task.trim(), completed: false });
             await AsyncStorage.setItem("todos", JSON.stringify(tasks));
             setTask("");
-        } catch (error) {
+        } catch (error: unknown) {
             console.error("Error saving task:", error);
         }
     };
